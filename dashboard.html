@@ -1252,6 +1252,56 @@
       .policy-summary p { font-size: 12px !important; }
     }
 
+
+    
+    /* Active Policies — compact count badge, balanced card proportions */
+    .policy-summary {
+      grid-template-columns: minmax(0,1fr) 62px !important;
+      grid-template-rows: auto auto !important;
+      column-gap: 14px !important;
+      row-gap: 13px !important;
+      padding: 19px 21px !important;
+      border-radius: 17px !important;
+      background: #fff !important;
+    }
+    .summary-top {
+      padding-bottom: 12px !important;
+    }
+    .summary-top h2 {
+      font-size: 15px !important;
+    }
+    .summary-pill {
+      padding: 6px 9px !important;
+      border-radius: 20px !important;
+    }
+    .policy-number {
+      width: 56px !important;
+      height: 48px !important;
+      min-width: 56px !important;
+      border-radius: 12px !important;
+      font-size: 29px !important;
+      letter-spacing: -1px !important;
+      box-shadow: none !important;
+    }
+    .policy-summary p {
+      max-width: 220px !important;
+      font-size: 13px !important;
+      line-height: 1.45 !important;
+    }
+    @media(max-width:390px) {
+      .policy-summary {
+        grid-template-columns: minmax(0,1fr) 54px !important;
+        column-gap: 9px !important;
+        padding: 17px 16px !important;
+      }
+      .policy-number {
+        width: 50px !important;
+        height: 44px !important;
+        min-width: 50px !important;
+        font-size: 26px !important;
+      }
+    }
+
 </style>
 </head>
 
