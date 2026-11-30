@@ -1063,7 +1063,95 @@
       overflow-wrap: anywhere;
     }
 
-  </style>
+  
+    
+    /* Temp Cover refresh: brighter, premium policy and vehicle cards */
+    .policy-summary {
+      color: #172033 !important;
+      border: 1px solid #f0e4da !important;
+      border-left: 4px solid #ff7a00 !important;
+      border-radius: 18px !important;
+      background: linear-gradient(135deg,#ffffff 0%,#fffaf6 100%) !important;
+      box-shadow: 0 8px 24px rgba(23,32,51,.065) !important;
+    }
+    .policy-summary::before {
+      height: 3px !important;
+      background: linear-gradient(90deg,#ff7a00,#ffb36e,rgba(255,179,110,0)) !important;
+    }
+    .policy-summary::after {
+      border-color: rgba(255,122,0,.13) !important;
+      box-shadow: 0 0 0 22px rgba(255,122,0,.035),0 0 0 46px rgba(255,122,0,.02) !important;
+    }
+    .summary-top h2 { color: #172033 !important; }
+    .summary-pill {
+      color: #a94c0b !important;
+      border: 1px solid #ffd9bf !important;
+      background: #fff1e6 !important;
+    }
+    .policy-number { color: #e96c0a !important; }
+    .policy-summary p {
+      color: #667085 !important;
+      border-left-color: #ff7a00 !important;
+    }
+
+    .policy-card {
+      color: #172033 !important;
+      border: 1px solid #e9edf2 !important;
+      border-top: 4px solid #ff7a00 !important;
+      border-radius: 18px !important;
+      background: linear-gradient(145deg,#ffffff 0%,#fffaf6 100%) !important;
+      box-shadow: 0 8px 24px rgba(23,32,51,.07) !important;
+    }
+    .policy-card::after {
+      border-color: rgba(255,122,0,.12) !important;
+      box-shadow: 0 0 0 22px rgba(255,122,0,.03),0 0 0 46px rgba(255,122,0,.02) !important;
+    }
+    .active-status {
+      color: #167344 !important;
+      border: 1px solid #cfe9d9 !important;
+      background: #eff9f2 !important;
+    }
+    .status-dot { background: #20a35a !important; }
+    .vehicle-info h2 { color: #172033 !important; }
+    .vehicle-info p { color: #667085 !important; }
+    .vehicle-info .cover-type {
+      color: #a94c0b !important;
+      border: 1px solid #ffd9bf !important;
+      background: #fff1e6 !important;
+    }
+    .payment-info {
+      border: 1px solid #edf0f4 !important;
+      background: #f8fafc !important;
+    }
+    .payment-label, .payment-status { color: #737e90 !important; }
+    .payment-amount { color: #e96c0a !important; }
+    .countdown {
+      color: #9b460d !important;
+      border: 1px solid #f5ddca !important;
+      background: #fff5ed !important;
+    }
+    .primary-button {
+      color: #fff !important;
+      border: 1px solid #f07813 !important;
+      background: linear-gradient(135deg,#f07813,#ff8a26) !important;
+      box-shadow: 0 4px 10px rgba(240,120,19,.16) !important;
+    }
+    .primary-button:hover { background: #e96c0a !important; }
+    .secondary-button {
+      color: #344054 !important;
+      border: 1px solid #dfe4ea !important;
+      background: #fff !important;
+    }
+    .vehicle-info h2 {
+      border-color: #f1d7c4 !important;
+      background: #fffaf6 !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.9) !important;
+    }
+    @media(max-width:390px) {
+      .policy-summary, .policy-card { border-radius: 16px !important; }
+    }
+
+</style>
 </head>
 
 <body>
