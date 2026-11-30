@@ -279,6 +279,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 15px 28px
               </div>
 
               <div class="field">
+                <label for="editNcbYears">No Claims Bonus (years)</label>
+                <input id="editNcbYears" type="number" min="0" max="20" step="1" value="0">
+              </div>
+
+              <div class="field">
                 <label for="editStart">Policy start</label>
                 <input id="editStart" type="datetime-local" required>
               </div>
@@ -348,6 +353,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 15px 28px
             <div class="field">
               <label for="newPolicyColour">Vehicle colour</label>
               <input id="newPolicyColour">
+            </div>
+
+            <div class="field">
+              <label for="newPolicyNcbYears">No Claims Bonus (years)</label>
+              <input id="newPolicyNcbYears" type="number" min="0" max="20" step="1" value="0">
             </div>
 
             <div class="field">
@@ -475,6 +485,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 15px 28px
               <div class="field">
                 <label for="colour">Vehicle colour</label>
                 <input id="colour">
+              </div>
+
+              <div class="field">
+                <label for="ncbYears">No Claims Bonus (years)</label>
+                <input id="ncbYears" type="number" min="0" max="20" step="1" value="0">
               </div>
 
               <div class="field">
@@ -830,6 +845,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 15px 28px
     $("editModel").value = policy.model || "";
     $("editYear").value = policy.year || "";
     $("editColour").value = policy.colour || "";
+    $("editNcbYears").value = policy.ncb_years ?? 0;
     $("editStart").value = localDateTime(policy.start_time);
   }
 
@@ -941,6 +957,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 15px 28px
           model,
           year,
           colour:$("newPolicyColour").value.trim(),
+          ncb_years:Number($("newPolicyNcbYears").value || 0),
           start_time:startTime
 
         }
@@ -1332,7 +1349,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 15px 28px
             ? Number($("editYear").value)
             : null,
 
-          colour:$("editColour").value.trim()
+          colour:$("editColour").value.trim(),
+
+          ncb_years:Number($("editNcbYears").value || 0)
 
         };
 
@@ -1485,6 +1504,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:8px 15px 28px
             : null,
 
           colour:$("colour").value.trim(),
+
+          ncb_years:Number($("ncbYears").value || 0),
 
           start_time:$("startTime").value
             ? new Date($("startTime").value).toISOString()
