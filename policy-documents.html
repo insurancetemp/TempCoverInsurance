@@ -39,6 +39,7 @@
     .docs-title{margin:16px 0 10px;font-size:13px}
     .doc-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;margin-top:9px;border:1px solid #ffd3b5;border-radius:12px;background:var(--orange-light);color:var(--orange-dark);font-size:12px;font-weight:800;text-decoration:none}
     .doc-link span:last-child{font-size:18px}
+    .schedule-button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;margin-top:9px;border:1px solid #ffd3b5;border-radius:12px;background:#fff;color:var(--orange-dark);font-size:12px;font-weight:800;text-align:left;cursor:pointer}.schedule-button span:last-child{font-size:18px}
     .no-doc{padding:13px 14px;margin-top:9px;border:1px dashed #d8dde5;border-radius:12px;color:var(--muted);font-size:12px;line-height:1.55;background:#fafbfc}
     .empty,.error{padding:22px;border:1px solid var(--line);border-radius:18px;background:white;color:var(--muted);font-size:13px;line-height:1.6}
     .empty h2{margin:0 0 7px;color:var(--ink);font-size:17px}
@@ -73,6 +74,8 @@
     const SUPABASE_ANON_KEY = "sb_publishable_fnag8tkEEClWTLVR7fL1sQ_3_rbAzEc";
     const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
     const list = document.getElementById("policyList");
+    let signedInUser = null;
+    let customerProfile = null;
     const text = value => value === null || value === undefined || String(value).trim() === "" ? "Not recorded" : String(value);
     const date = value => {
       if(!value) return "Not recorded";
@@ -136,13 +139,55 @@
         missing.textContent="No document file is currently attached to this policy record. Your policy details are shown above, but this summary is not an insurance certificate. Please contact support to obtain or check your official policy documents.";
         docs.append(missing);
       }
+      const scheduleButton=document.createElement("button");
+      scheduleButton.type="button";scheduleButton.className="schedule-button";
+      const scheduleLabel=document.createElement("span");scheduleLabel.textContent="View / download insurance schedule";
+      const scheduleArrow=document.createElement("span");scheduleArrow.textContent="↗";
+      scheduleButton.append(scheduleLabel,scheduleArrow);
+      scheduleButton.addEventListener("click",()=>openInsuranceSchedule(policy));
+      docs.append(scheduleButton);
       card.append(docs);
       return card;
+    }
+    const escapeHtml=value=>String(value??"").replace(/[&<>"\']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[ch]));
+    const display=value=>value===null||value===undefined||String(value).trim()===""?"Not recorded":String(value);
+    const scheduleDate=value=>{if(!value)return "Not recorded";const d=new Date(value);return Number.isNaN(d.getTime())?"Not recorded":d.toLocaleString("en-GB",{day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});};
+    function openInsuranceSchedule(policy){
+      if(!signedInUser){alert("Please sign in again to view your policy schedule.");return;}
+      if(policy.user_id!==signedInUser.id){alert("You do not have permission to view this policy.");return;}
+      const profile=customerProfile||{};
+      const name=display(policy.full_name||profile.full_name||[profile.first_name,profile.last_name].filter(Boolean).join(" ")||signedInUser.user_metadata?.full_name);
+      const address=display(policy.address||profile.address||signedInUser.user_metadata?.address);
+      const occupation=display(policy.occupation||profile.occupation||signedInUser.user_metadata?.occupation);
+      const policyNo=display(policy.policy_number);
+      const start=policy.start_time||policy.start_date;
+      const expiry=policy.expiry_time||policy.end_date;
+      const vehicle=[policy.make,policy.model].filter(Boolean).join(" ");
+      const page=window.open("","_blank");
+      if(!page){alert("Please allow pop-ups to open your insurance schedule.");return;}
+      const rows=[
+        ["Insured name",name],["Address",address],["Occupation",occupation],
+        ["Policy number",policyNo],["Policy status",display(policy.status)],
+        ["Effective from",scheduleDate(start)],["Expires",scheduleDate(expiry)],
+        ["Cover type",display(policy.cover_type)],["Vehicle",display(vehicle)],
+        ["Registration",display(policy.registration)],["Year",display(policy.year)],
+        ["Colour",display(policy.colour)],["Premium recorded",money(policy.amount_paid??policy.price)]
+      ];
+      const tableRows=rows.map(([label,value])=>`<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join("");
+      page.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Insurance Schedule - ${escapeHtml(policyNo)}</title><style>
+        *{box-sizing:border-box}body{margin:0;background:#eef0f3;color:#202633;font-family:Arial,Helvetica,sans-serif}.toolbar{max-width:900px;margin:18px auto 12px;display:flex;justify-content:flex-end;gap:10px;padding:0 18px}.toolbar button{border:0;border-radius:7px;padding:12px 18px;background:#ed7200;color:#fff;font-weight:700;cursor:pointer}.sheet{width:210mm;min-height:297mm;margin:0 auto 18px;padding:17mm 16mm;background:#fff;box-shadow:0 3px 18px #0002;position:relative}.brand{display:flex;align-items:center;gap:10px;color:#ed7200;font-size:23px;font-weight:800}.mark{width:42px;height:42px;display:grid;place-items:center;border-radius:9px;background:#ed7200;color:#fff;font-size:20px}.tag{font-size:9px;color:#6b7280;letter-spacing:1.2px;margin-top:3px}.ref{float:right;color:#666;font-size:9px}.title{text-align:center;margin:32px 0 25px;font-size:21px}.intro{display:flex;justify-content:space-between;gap:25px;margin-bottom:20px;font-size:12px}.intro strong{font-size:13px}.section{border:1px solid #555;margin-top:14px}.section h2{margin:0;padding:10px 12px;border-bottom:1px solid #777;font-size:13px;background:#fafafa}.details{width:100%;border-collapse:collapse;font-size:11px}.details th,.details td{padding:8px 10px;border-bottom:1px solid #d7d7d7;text-align:left;vertical-align:top}.details th{width:29%;font-weight:700;background:#fcfcfc}.details tr:last-child th,.details tr:last-child td{border-bottom:0}.notice{margin-top:18px;padding:12px;border:1px solid #aaa;font-size:10px;line-height:1.5}.foot{position:absolute;left:16mm;right:16mm;bottom:13mm;border-top:1px solid #ddd;padding-top:8px;color:#666;font-size:8px;line-height:1.4}.continuation{font-size:14px;margin:5px 0 20px}.endorsements{border:1px solid #555;min-height:220mm;padding:14px}.endorsements h2{font-size:13px;margin:0 0 15px}.endorsements p{font-size:12px;line-height:1.6}.muted{color:#666}@media print{body{background:#fff}.toolbar{display:none}.sheet{margin:0;box-shadow:none;page-break-after:always;break-after:page}.sheet:last-of-type{page-break-after:auto;break-after:auto}@page{size:A4;margin:0}}@media(max-width:800px){.sheet{width:100%;min-height:100vh;padding:28px 22px}.foot{left:22px;right:22px;bottom:20px}}
+      </style></head><body><div class="toolbar"><button onclick="window.print()">Print / Save as PDF</button></div>
+      <section class="sheet"><div class="ref">TEMP COVER INSURANCE · POLICY SCHEDULE</div><div class="brand"><div class="mark">TC</div><div><div>TEMP COVER</div><div class="tag">TEMPORARY MOTOR INSURANCE</div></div></div><h1 class="title">Temp Cover Insurance - Policy Schedule</h1><div class="intro"><div><strong>Policyholder details</strong><br>${escapeHtml(name)}<br>${escapeHtml(address)}<br>Occupation: ${escapeHtml(occupation)}</div><div><strong>Policy details</strong><br>Policy number: ${escapeHtml(policyNo)}<br>Effective from: ${escapeHtml(scheduleDate(start))}<br>Expires: ${escapeHtml(scheduleDate(expiry))}</div></div><div class="section"><h2>Vehicle and policy details</h2><table class="details">${tableRows}</table></div><div class="section"><h2>Important policy information</h2><div style="padding:12px;font-size:11px;line-height:1.6">This schedule records the customer, vehicle and policy information currently held in the Temp Cover customer account. The applicable cover, conditions, exclusions and excesses are those confirmed in the policy wording and Certificate of Motor Insurance issued for this policy.</div></div><div class="foot">Temp Cover Insurance · Insurance Schedule · Policy number ${escapeHtml(policyNo)}<br>Generated from the policy information held in the customer account. Please contact Temp Cover if any details shown are incorrect.</div></section>
+      <section class="sheet"><div class="brand"><div class="mark">TC</div><div><div>TEMP COVER</div><div class="tag">TEMPORARY MOTOR INSURANCE</div></div></div><h1 class="continuation">Policy Schedule - Continued</h1><div class="endorsements"><h2>Policy endorsements and additional terms</h2><p>Any endorsements, limitations, conditions or additional terms applicable to this policy must be read together with the policy wording and Certificate of Motor Insurance.</p><p class="muted">No endorsement details are stored in the online policy record displayed here. This does not mean that no endorsements or exclusions apply.</p><hr style="border:0;border-top:1px solid #ddd;margin:24px 0"><h2>Policyholder acknowledgement</h2><p>Please check that the personal and vehicle details on page one are correct. If any information is missing or incorrect, contact Temp Cover before relying on this schedule.</p><p><strong>Policy number:</strong> ${escapeHtml(policyNo)}</p><p><strong>Insured vehicle:</strong> ${escapeHtml(display(vehicle))} · ${escapeHtml(display(policy.registration))}</p></div><div class="foot">Temp Cover Insurance · Insurance Schedule · Policy number ${escapeHtml(policyNo)}<br>This schedule should be read alongside the policy wording and Certificate of Motor Insurance.</div></section></body></html>`);
+      page.document.close();
     }
     async function load(){
       try{
         const {data:auth,error:authError}=await client.auth.getUser();
         if(authError || !auth?.user){window.location.replace("login.html");return;}
+        signedInUser=auth.user;
+        const {data:profile}=await client.from("profiles").select("*").eq("id",signedInUser.id).maybeSingle();
+        customerProfile=profile||{};
         const {data:policies,error}=await client.from("policies").select("*").eq("user_id",auth.user.id).order("expiry_time",{ascending:false});
         if(error) throw error;
         const rows=Array.isArray(policies)?policies:[];
