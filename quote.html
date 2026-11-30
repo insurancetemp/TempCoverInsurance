@@ -235,6 +235,9 @@ placeholder="Enter occupation">
 
 
 
+<label for="ncbYears">No Claims Bonus (years)</label>
+<input type="number" id="ncbYears" min="0" max="20" step="1" value="0" required placeholder="Enter 0 if you have no NCB">
+
 <label>
 Home Address
 </label>
@@ -691,6 +694,12 @@ document.getElementById("phone").value;
 const occupation =
 document.getElementById("occupation").value;
 
+const ncbYears = Number(document.getElementById("ncbYears").value);
+if (!Number.isInteger(ncbYears) || ncbYears < 0 || ncbYears > 20) {
+  message.textContent = "Please enter a valid No Claims Bonus between 0 and 20 years.";
+  return;
+}
+
 
 const address =
 document.getElementById("address").value;
@@ -757,6 +766,8 @@ email:email,
 phone:phone,
 
 occupation:occupation,
+
+ncb_years:ncbYears,
 
 address:address,
 
