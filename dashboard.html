@@ -969,7 +969,87 @@
     .summary-top h2::before { display: none !important; content: none !important; }
     .summary-top h2 { gap: 0 !important; }
 
-</style>
+
+    /* Vehicle policy card — match the dark Active Policies panel */
+    .policy-card {
+      position: relative;
+      overflow: hidden;
+      padding: 23px 24px;
+      color: #fff;
+      border: 0;
+      border-top: 4px solid #ff7a00;
+      border-radius: 22px;
+      background: linear-gradient(118deg,#172033 0%,#222d43 68%,#30364a 100%);
+      box-shadow: 0 12px 25px rgba(23,32,51,.16);
+    }
+    .policy-card::after {
+      content: "";
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      right: -76px;
+      bottom: -118px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 50%;
+      box-shadow: 0 0 0 22px rgba(255,255,255,.035),0 0 0 46px rgba(255,255,255,.025);
+      pointer-events: none;
+    }
+    .policy-top, .vehicle-info, .payment-info, .countdown,
+    .policy-card > button { position: relative; z-index: 1; }
+    .active-status {
+      border: 1px solid rgba(125,225,160,.28);
+      border-radius: 20px;
+      color: #a8f0bf;
+      background: rgba(34,160,86,.15);
+    }
+    .status-dot { background: #55d98a; }
+    .vehicle-info { margin-top: 25px; }
+    .vehicle-info h2 { color: #fff; font-size: 25px; }
+    .vehicle-info p { color: rgba(255,255,255,.76); }
+    .vehicle-info .cover-type {
+      display: inline-flex;
+      padding: 7px 10px;
+      margin-top: 10px;
+      border: 1px solid rgba(255,138,38,.28);
+      border-radius: 8px;
+      color: #ffb36e;
+      background: rgba(255,122,0,.11);
+      font-size: 10px;
+    }
+    .payment-info {
+      padding: 15px;
+      margin-top: 19px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 14px;
+      background: rgba(255,255,255,.07);
+    }
+    .payment-label, .payment-status { color: rgba(255,255,255,.68); }
+    .payment-amount { color: #ff9a42; font-size: 24px; }
+    .countdown {
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 12px;
+      color: #fff;
+      background: rgba(255,255,255,.08);
+    }
+    .primary-button {
+      border: 0;
+      border-radius: 11px;
+      color: #172033;
+      background: #ff8a26;
+    }
+    .primary-button:hover { background: #ffa34f; }
+    .secondary-button {
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 11px;
+      color: #fff;
+      background: rgba(255,255,255,.07);
+    }
+    @media(max-width:390px) {
+      .policy-card { padding: 19px 17px; border-radius: 18px; }
+      .vehicle-info h2 { font-size: 22px; }
+    }
+
+  </style>
 </head>
 
 <body>
