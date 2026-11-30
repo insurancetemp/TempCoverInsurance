@@ -1151,6 +1151,107 @@
       .policy-summary, .policy-card { border-radius: 16px !important; }
     }
 
+
+    
+    /* Active Policies — more distinctive Temp Cover dashboard layout */
+    .policy-summary {
+      display: grid !important;
+      grid-template-columns: minmax(0,1fr) 112px !important;
+      grid-template-rows: auto auto !important;
+      align-items: center !important;
+      column-gap: 14px !important;
+      row-gap: 18px !important;
+      padding: 21px 22px 22px !important;
+      border: 1px solid #f0e2d7 !important;
+      border-top: 4px solid #ff7a00 !important;
+      border-left: 1px solid #f0e2d7 !important;
+      border-radius: 20px !important;
+      background: linear-gradient(145deg,#ffffff 0%,#fffaf6 58%,#fff2e8 100%) !important;
+      box-shadow: 0 9px 25px rgba(23,32,51,.07) !important;
+    }
+    .policy-summary::before {
+      display: none !important;
+    }
+    .policy-summary::after {
+      width: 170px !important;
+      height: 170px !important;
+      top: auto !important;
+      right: -70px !important;
+      bottom: -112px !important;
+      border-color: rgba(255,122,0,.14) !important;
+      box-shadow: 0 0 0 20px rgba(255,122,0,.045),0 0 0 42px rgba(255,122,0,.025) !important;
+    }
+    .summary-top {
+      grid-column: 1 / -1 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 10px !important;
+      padding-bottom: 15px !important;
+      border-bottom: 1px solid #f1e8e1 !important;
+    }
+    .summary-top h2 {
+      color: #172033 !important;
+      font-size: 16px !important;
+      font-weight: 850 !important;
+      letter-spacing: -.25px !important;
+    }
+    .summary-pill {
+      padding: 7px 10px !important;
+      border: 1px solid #ffd8bf !important;
+      border-radius: 7px !important;
+      color: #a94c0b !important;
+      background: #fff0e5 !important;
+      font-size: 9px !important;
+      letter-spacing: .8px !important;
+    }
+    .policy-number {
+      grid-column: 2 !important;
+      grid-row: 2 !important;
+      display: flex !important;
+      width: 104px !important;
+      height: 92px !important;
+      min-width: 0 !important;
+      align-items: center !important;
+      justify-content: center !important;
+      margin: 0 !important;
+      border-radius: 18px !important;
+      color: #fff !important;
+      background: linear-gradient(145deg,#f07813 0%,#ff9a42 100%) !important;
+      box-shadow: 0 7px 16px rgba(240,120,19,.2), inset 0 1px 0 rgba(255,255,255,.28) !important;
+      font-size: 48px !important;
+      line-height: 1 !important;
+      letter-spacing: -1.8px !important;
+      text-align: center !important;
+    }
+    .policy-summary p {
+      grid-column: 1 !important;
+      grid-row: 2 !important;
+      align-self: center !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 0 0 13px !important;
+      border-left: 3px solid #ff7a00 !important;
+      color: #667085 !important;
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      line-height: 1.55 !important;
+    }
+    @media(max-width:390px) {
+      .policy-summary {
+        grid-template-columns: minmax(0,1fr) 86px !important;
+        column-gap: 10px !important;
+        padding: 18px 16px !important;
+      }
+      .policy-number {
+        width: 82px !important;
+        height: 78px !important;
+        border-radius: 15px !important;
+        font-size: 42px !important;
+      }
+      .policy-summary p { font-size: 12px !important; }
+    }
+
 </style>
 </head>
 
