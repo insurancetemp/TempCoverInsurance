@@ -39,6 +39,13 @@ input:focus,select:focus{outline:none;border-color:var(--tc-orange);box-shadow:0
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
 .card .row>div{min-width:0}
 #price{color:var(--tc-orange)!important}
+.registration-lookup{display:flex;gap:9px;align-items:stretch}
+.registration-lookup input{flex:1;min-width:0;margin-bottom:8px}
+.lookup-btn{flex:0 0 auto;min-height:48px;padding:0 17px;border:0;border-radius:4px;background:var(--tc-orange);color:#fff;font-weight:800;cursor:pointer}
+.lookup-btn:disabled{opacity:.6;cursor:wait}
+.lookup-message{min-height:20px;margin:-2px 0 15px;font-size:13px;color:var(--tc-muted)}
+.lookup-message.error{color:#b42318}
+.lookup-message.success{color:#067647}
 #quoteForm button[type=submit]{width:100%;min-height:54px;margin-top:20px;padding:14px 22px;background:var(--tc-orange);color:#fff;border:0;border-radius:4px;font-size:17px;font-weight:800;cursor:pointer;transition:background .2s,transform .2s}
 #quoteForm button[type=submit]:hover{background:var(--tc-orange-dark);transform:translateY(-1px)}
 #message{color:var(--tc-ink);line-height:1.6}
@@ -60,6 +67,8 @@ footer p{color:#e5eaf1}
  .card{padding:20px 17px;border-radius:6px}
  .card h2{font-size:19px;margin-bottom:19px}
  .row{grid-template-columns:1fr;gap:0}
+ .registration-lookup{flex-direction:column;gap:0}
+ .lookup-btn{width:100%;margin-bottom:8px}
  input,select{min-height:49px;font-size:16px;margin-bottom:17px}
 }
 </style>
@@ -292,12 +301,17 @@ Vehicle Registration
 </label>
 
 
+<div class="registration-lookup">
 <input
 type="text"
 id="registration"
 required
 placeholder="AB12 CDE"
+autocomplete="off"
 style="text-transform:uppercase;">
+<button type="button" id="lookupVehicle" class="lookup-btn">Find vehicle</button>
+</div>
+<p id="vehicleLookupMessage" class="lookup-message" role="status" aria-live="polite"></p>
 
 
 </div>
@@ -605,6 +619,65 @@ Temporary Motor Insurance made simple.
 </footer>
 <script>
 
+
+// DVLA Vehicle Enquiry Service registration lookup
+const lookupButton = document.getElementById("lookupVehicle");
+const registrationInput = document.getElementById("registration");
+const lookupMessage = document.getElementById("vehicleLookupMessage");
+
+lookupButton.addEventListener("click", async () => {
+  const registrationNumber = registrationInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  registrationInput.value = registrationNumber;
+  lookupMessage.className = "lookup-message";
+  lookupMessage.textContent = "";
+
+  if (!registrationNumber) {
+    lookupMessage.classList.add("error");
+    lookupMessage.textContent = "Enter a vehicle registration first.";
+    registrationInput.focus();
+    return;
+  }
+
+  lookupButton.disabled = true;
+  lookupButton.textContent = "Looking up...";
+  lookupMessage.textContent = "Checking vehicle details with DVLA...";
+
+  try {
+    const response = await fetch("https://lvjdaizpaqjnchjvrsni.supabase.co/functions/v1/dvla-vehicle-lookup", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY
+      },
+      body: JSON.stringify({ registrationNumber })
+    });
+
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.error || "DVLA could not find that vehicle. Check the registration and try again.");
+    }
+
+    if (result.make) document.getElementById("make").value = result.make;
+    if (result.year) document.getElementById("year").value = result.year;
+    if (result.colour) document.getElementById("colour").value = result.colour;
+    if (result.fuelType) {
+      let fuel = result.fuelType.toLowerCase().replace(/\\b\\w/g, c => c.toUpperCase());
+      const fuelInput = document.getElementById("fuelType");
+      if (fuelInput) fuelInput.value = fuel;
+    }
+
+    lookupMessage.classList.add("success");
+    lookupMessage.textContent = "Vehicle details found. Please check them and enter the model manually if it is not already filled in.";
+  } catch (error) {
+    console.error("DVLA vehicle lookup:", error);
+    lookupMessage.classList.add("error");
+    lookupMessage.textContent = error.message || "Vehicle lookup failed. You can still enter the details manually.";
+  } finally {
+    lookupButton.disabled = false;
+    lookupButton.textContent = "Find vehicle";
+  }
+});
 
 const coverSelect = document.getElementById("cover");
 const priceBox = document.getElementById("price");
