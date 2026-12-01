@@ -396,6 +396,15 @@ id="colour"
 placeholder="e.g. Black"
 required>
 
+<label>
+Fuel Type
+</label>
+
+<input
+type="text"
+id="fuelType"
+placeholder="e.g. Petrol"
+required>
 
 
 <label>
@@ -806,6 +815,9 @@ document.getElementById("value").value;
 const colour =
 document.getElementById("colour").value;
 
+const fuelType =
+document.getElementById("fuelType").value;
+
 try{
 
 
@@ -855,6 +867,8 @@ model:model,
 year:year,
 
 colour:colour,
+
+fuel_type:fuelType,
     
 vehicle_value:vehicleValue,
 
