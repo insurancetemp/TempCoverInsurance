@@ -1313,17 +1313,77 @@
     .notification-item-message { margin: 0; color: #657084; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
     .notification-item-time { display: block; margin-top: 6px; color: #939baa; font-size: 10px; }
     .notification-empty { padding: 19px 5px; text-align: center; color: #737e90; font-size: 12px; line-height: 1.5; }
-    .customer-welcome-card { position: relative; overflow: hidden; padding: 20px 21px; margin: -5px 0 20px; border: 1px solid #ffdfc8; border-radius: 20px; background: linear-gradient(115deg,#fff 0%,#fff7f0 100%); box-shadow: 0 6px 20px rgba(23,32,51,.035); }
-    .customer-welcome-card::after { content: ""; position: absolute; width: 115px; height: 115px; right: -45px; top: -65px; border: 1px solid rgba(255,122,0,.16); border-radius: 50%; box-shadow: 0 0 0 17px rgba(255,122,0,.045),0 0 0 34px rgba(255,122,0,.025); pointer-events: none; }
-    .customer-welcome-kicker { position: relative; z-index: 1; margin-bottom: 7px; color: #d95f00; font-size: 9px; font-weight: 900; letter-spacing: 1.5px; }
-    .customer-welcome-card h2 { position: relative; z-index: 1; margin: 0 0 7px; color: #172033; font-size: 19px; font-weight: 900; line-height: 1.3; }
-    .customer-welcome-card p { position: relative; z-index: 1; margin: 0; color: #596579; font-size: 12px; line-height: 1.6; }
-    .customer-welcome-policy { position: relative; z-index: 1; display: inline-flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 12px; padding: 8px 11px; border: 1px solid #ffdfc8; border-radius: 10px; background: white; color: #8b420c; font-size: 10px; font-weight: 800; overflow-wrap: anywhere; }
     .notification-toast { position: fixed; z-index: 3000; top: 16px; left: 50%; width: min(430px,calc(100vw - 28px)); transform: translateX(-50%); padding: 15px 16px; border: 1px solid #ffd0ad; border-left: 4px solid #ff7a00; border-radius: 15px; background: white; box-shadow: 0 12px 35px rgba(23,32,51,.18); color: #172033; }
     .notification-toast strong { display: block; margin-bottom: 4px; font-size: 13px; }
     .notification-toast p { margin: 0; color: #657084; font-size: 11px; line-height: 1.5; }
     .notification-toast button { position: absolute; top: 7px; right: 9px; border: 0; background: transparent; color: #737e90; font-size: 19px; }
-    @media(max-width:420px) { .customer-welcome-card { padding: 17px; } .customer-welcome-card h2 { font-size: 17px; } }
+
+
+  
+    .notification-wrap { position: relative; flex-shrink: 0; }
+    #notificationPanel {
+      position: absolute !important;
+      top: 58px !important;
+      right: 0 !important;
+      width: min(360px, calc(100vw - 40px)) !important;
+      max-width: calc(100vw - 40px) !important;
+      max-height: min(520px, calc(100vh - 100px)) !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+    }
+    .notification-welcome {
+      padding: 15px 13px;
+      margin: 4px 0 10px;
+      border: 1px solid #ffdfc8;
+      border-radius: 13px;
+      background: linear-gradient(120deg,#fff 0%,#fff6ee 100%);
+    }
+    .notification-welcome-kicker {
+      margin: 0 0 6px;
+      color: #d95f00;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 1.1px;
+    }
+    .notification-welcome h3 {
+      margin: 0 0 6px;
+      color: #172033;
+      font-size: 14px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    .notification-welcome p {
+      margin: 0;
+      color: #596579;
+      font-size: 11px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+    .notification-welcome .notification-welcome-policy {
+      display: block;
+      margin-top: 9px;
+      padding: 8px 9px;
+      border: 1px solid #ffdfc8;
+      border-radius: 9px;
+      background: #fff;
+      color: #8b420c;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+    @media(max-width:520px) {
+      #notificationPanel {
+        position: fixed !important;
+        top: 12px !important;
+        right: 12px !important;
+        left: 12px !important;
+        width: auto !important;
+        max-width: none !important;
+        max-height: calc(100dvh - 24px) !important;
+        border-radius: 16px !important;
+      }
+    }
 
   </style>
 </head>
@@ -1395,13 +1455,6 @@
         </div>
       </header>
 
-
-      <section class="customer-welcome-card" id="customerWelcomeCard" aria-live="polite">
-        <div class="customer-welcome-kicker">WELCOME TO TEMP COVER</div>
-        <h2 id="customerWelcomeTitle">Welcome to Temp Cover</h2>
-        <p id="customerWelcomeMessage">Your policy information will appear here.</p>
-        <div class="customer-welcome-policy" id="customerWelcomePolicy"></div>
-      </section>
 
       <section class="policy-summary">
         <div class="summary-top">
