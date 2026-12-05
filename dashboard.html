@@ -1321,15 +1321,54 @@
 
   
     .notification-wrap { position: relative; flex-shrink: 0; }
+    .notification-overlay {
+      position: fixed; inset: 0; z-index: 1998;
+      background: rgba(15, 23, 42, .42);
+      opacity: 0; visibility: hidden;
+      transition: opacity .22s ease, visibility .22s ease;
+    }
+    .notification-overlay.is-open { opacity: 1; visibility: visible; }
     #notificationPanel {
-      position: absolute !important;
-      top: 58px !important;
-      right: 0 !important;
-      width: min(360px, calc(100vw - 40px)) !important;
-      max-width: calc(100vw - 40px) !important;
-      max-height: min(520px, calc(100vh - 100px)) !important;
-      overflow-y: auto !important;
+      position: fixed !important;
+      z-index: 1999 !important;
+      top: 0 !important; right: 0 !important; bottom: 0 !important;
+      width: min(430px, 92vw) !important;
+      max-width: 100vw !important;
+      max-height: 100dvh !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      border: 0 !important;
+      border-left: 1px solid #e8ebf0 !important;
+      border-radius: 22px 0 0 22px !important;
+      box-shadow: -18px 0 55px rgba(23,32,51,.20) !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+      transform: translateX(105%);
+      visibility: hidden;
+      transition: transform .24s ease, visibility .24s ease;
       overscroll-behavior: contain;
+    }
+    #notificationPanel[hidden] { display: none !important; }
+    #notificationPanel.is-open { transform: translateX(0); visibility: visible; }
+    .notification-panel-header {
+      flex: 0 0 auto; display:flex; justify-content:space-between; align-items:center;
+      gap:12px; padding:21px 20px; border-bottom:1px solid #e8ebf0;
+      background:#fff;
+    }
+    .notification-panel-close {
+      width:38px;height:38px;flex:0 0 38px;border:1px solid #e8ebf0;
+      border-radius:12px;background:#fff;color:#172033;font-size:24px;line-height:1;
+    }
+    .notification-panel-body { min-height:0; flex:1 1 auto; overflow-y:auto; padding:12px 18px 24px; -webkit-overflow-scrolling:touch; }
+    .notification-panel-footer { flex:0 0 auto;padding:13px 18px calc(13px + env(safe-area-inset-bottom));border-top:1px solid #e8ebf0;background:#fff;color:#737e90;font-size:11px; }
+    @media(max-width:520px) {
+      #notificationPanel {
+        top:0 !important;right:0 !important;bottom:0 !important;left:auto !important;
+        width:min(100vw,430px) !important;max-width:100vw !important;
+        height:100dvh !important;max-height:100dvh !important;
+        border-radius:0 !important;
+      }
     }
     .notification-welcome {
       padding: 15px 13px;
@@ -1430,28 +1469,30 @@
             >0</span>
           </button>
 
-          <section
+          <div class="notification-overlay" id="notificationOverlay" hidden></div>
+          <aside
             id="notificationPanel"
             hidden
             aria-label="Your notifications"
-            style="position:absolute;z-index:2000;top:58px;right:0;width:min(340px,calc(100vw - 28px));max-height:420px;overflow-y:auto;background:white;border:1px solid #e8ebf0;border-radius:18px;box-shadow:0 12px 35px rgba(23,32,51,.16);color:#172033"
+            aria-hidden="true"
+            role="dialog"
+            aria-modal="true"
           >
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px;border-bottom:1px solid #e8ebf0">
+            <div class="notification-panel-header">
               <div>
-                <h2 style="margin:0;font-size:17px">Notifications</h2>
+                <h2 style="margin:0;font-size:19px;font-weight:900">Notifications</h2>
                 <p id="notificationSummary" style="margin:5px 0 0;color:#737e90;font-size:12px">Your account updates</p>
               </div>
-              <button id="markAllNotificationsRead" type="button" style="border:0;background:transparent;color:#d95f00;font-size:11px;font-weight:800;padding:6px 0">Mark all read</button>
+              <button class="notification-panel-close" id="closeNotificationPanel" type="button" aria-label="Close notifications">×</button>
             </div>
-
-            <div id="notificationList" aria-live="polite" style="padding:8px 14px">
+            <div class="notification-panel-body" id="notificationList" aria-live="polite">
               <p style="padding:15px 0;color:#737e90;font-size:13px">Loading notifications…</p>
             </div>
-
-            <div style="padding:12px 16px;border-top:1px solid #e8ebf0;color:#737e90;font-size:10px">
-              Your Temp Cover account updates
+            <div class="notification-panel-footer">
+              <button id="markAllNotificationsRead" type="button" style="border:0;background:transparent;color:#d95f00;font-size:12px;font-weight:800;padding:5px 0">Mark all as read</button>
+              <span style="float:right">Temp Cover account updates</span>
             </div>
-          </section>
+          </aside>
         </div>
       </header>
 
