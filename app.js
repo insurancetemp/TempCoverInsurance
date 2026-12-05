@@ -175,6 +175,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         bindNavigation();
         bindPolicyButtons();
+        bindNotifications();
+        updateCustomerWelcome();
+        checkPolicyExpiryNotifications();
         bindLogout();
 
         window.setInterval(refreshPolicyStatus, 60000);
@@ -429,6 +432,8 @@ async function loadPolicies(userId) {
     );
 
     renderPastPolicies(pastPolicies);
+    updateCustomerWelcome();
+    checkPolicyExpiryNotifications();
 }
 
 function updatePolicyCounts(activeCount) {
@@ -1036,6 +1041,179 @@ function displayPolicyDetails(policy, historical = false) {
 }
 
 // ==========================================
+
+// ==========================================
+// CUSTOMER WELCOME AND NOTIFICATIONS
+// ==========================================
+
+function getCustomerDisplayName() {
+    const profileName = $("profileName")?.textContent?.trim();
+    if (profileName && profileName !== "Loading…" && profileName !== "Not provided") return profileName;
+    const metadata = currentUser?.user_metadata || {};
+    return firstAvailable(metadata.full_name, metadata.name, metadata.first_name, currentUser?.email?.split("@")[0]);
+}
+
+function getVehicleDisplayName(policy) {
+    return [policy?.make, policy?.model].filter(Boolean).join(" ") || "your insured vehicle";
+}
+
+function updateCustomerWelcome() {
+    const name = getCustomerDisplayName();
+    const firstName = name === "Not provided" ? "there" : name.split(/\s+/)[0];
+    const policy = currentPolicy;
+    setText("customerWelcomeTitle", `Welcome to Temp Cover, ${firstName}!`);
+    if (!policy) {
+        setText("customerWelcomeMessage", "Thank you for choosing Temp Cover. Your policy information will appear here when an active policy is available.");
+        setText("customerWelcomePolicy", "");
+        return;
+    }
+    const vehicle = getVehicleDisplayName(policy);
+    const registration = policy.registration ? ` (${policy.registration})` : "";
+    setText("customerWelcomeMessage", "Your policy is now active. Thank you for purchasing your cover with us. We’re pleased to have you with Temp Cover.");
+    setText("customerWelcomePolicy", `Policy ${policy.policy_number || "—"} · ${vehicle}${registration}`);
+}
+
+function getNotificationStorageKey() {
+    return `tempCoverNotifications:${currentUser?.id || "guest"}`;
+}
+
+function readCustomerNotifications() {
+    try {
+        const parsed = JSON.parse(localStorage.getItem(getNotificationStorageKey()) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+        console.warn("Could not read saved notifications:", error);
+        return [];
+    }
+}
+
+function saveCustomerNotifications(items) {
+    try {
+        localStorage.setItem(getNotificationStorageKey(), JSON.stringify(items.slice(0, 30)));
+    } catch (error) {
+        console.warn("Could not save notifications on this device:", error);
+    }
+}
+
+function addCustomerNotification(notification) {
+    const items = readCustomerNotifications();
+    if (items.some(item => item.id === notification.id)) return false;
+    items.unshift(notification);
+    saveCustomerNotifications(items);
+    renderCustomerNotifications();
+    showNotificationToast(notification);
+    return true;
+}
+
+function checkPolicyExpiryNotifications() {
+    if (!currentUser || !Array.isArray(allPolicies)) return;
+    const now = Date.now();
+    allPolicies.forEach(policy => {
+        const expiryValue = getPolicyExpiry(policy);
+        if (!expiryValue) return;
+        const expiry = new Date(expiryValue).getTime();
+        const remaining = expiry - now;
+        if (!Number.isFinite(expiry) || remaining <= 0 || remaining > 60 * 60 * 1000) return;
+        const policyKey = policy.id || policy.policy_number || `${policy.registration || "vehicle"}-${expiry}`;
+        const vehicle = getVehicleDisplayName(policy);
+        const registration = policy.registration ? ` (${policy.registration})` : "";
+        const minutes = Math.max(1, Math.ceil(remaining / 60000));
+        addCustomerNotification({
+            id: `expiry-one-hour:${policyKey}:${expiry}`,
+            type: "expiry",
+            title: "Your policy expires soon",
+            message: `Policy ${policy.policy_number || ""} for ${vehicle}${registration} expires in approximately ${minutes} minute(s). Please check your policy documents.`,
+            createdAt: new Date().toISOString(),
+            read: false
+        });
+    });
+}
+
+function renderCustomerNotifications() {
+    const list = $("notificationList");
+    const count = $("notificationCount");
+    const summary = $("notificationSummary");
+    if (!list || !count) return;
+    const items = readCustomerNotifications();
+    const unread = items.filter(item => !item.read).length;
+    count.textContent = String(unread);
+    count.style.display = unread ? "inline-flex" : "none";
+    if (summary) summary.textContent = unread ? `${unread} unread update(s)` : "You're all caught up";
+    list.replaceChildren();
+    if (!items.length) {
+        const empty = document.createElement("p");
+        empty.className = "notification-empty";
+        empty.textContent = "You’re all caught up. Important policy updates will appear here.";
+        list.append(empty);
+        return;
+    }
+    items.forEach(item => {
+        const row = document.createElement("article");
+        row.className = `notification-item${item.read ? "" : " unread"}`;
+        const title = document.createElement("h3");
+        title.className = "notification-item-title";
+        title.textContent = item.title || "Account update";
+        const message = document.createElement("p");
+        message.className = "notification-item-message";
+        message.textContent = item.message || "";
+        const time = document.createElement("time");
+        time.className = "notification-item-time";
+        time.textContent = item.createdAt ? formatDate(item.createdAt) : "";
+        row.append(title, message, time);
+        list.append(row);
+    });
+}
+
+function showNotificationToast(notification) {
+    $("notificationToast")?.remove();
+    const toast = document.createElement("aside");
+    toast.id = "notificationToast";
+    toast.className = "notification-toast";
+    toast.setAttribute("role", "status");
+    const close = document.createElement("button");
+    close.type = "button";
+    close.setAttribute("aria-label", "Dismiss notification");
+    close.textContent = "×";
+    close.addEventListener("click", () => toast.remove());
+    const title = document.createElement("strong");
+    title.textContent = notification.title;
+    const message = document.createElement("p");
+    message.textContent = notification.message;
+    toast.append(close, title, message);
+    document.body.append(toast);
+    window.setTimeout(() => toast.remove(), 10000);
+}
+
+function bindNotifications() {
+    const button = $("notificationButton");
+    const panel = $("notificationPanel");
+    if (!button || !panel) return;
+    renderCustomerNotifications();
+    button.addEventListener("click", () => {
+        const opening = panel.hidden;
+        panel.hidden = !opening;
+        button.setAttribute("aria-expanded", String(opening));
+        if (opening) renderCustomerNotifications();
+    });
+    document.addEventListener("click", event => {
+        const wrap = button.closest(".notification-wrap");
+        if (wrap && !wrap.contains(event.target)) {
+            panel.hidden = true;
+            button.setAttribute("aria-expanded", "false");
+        }
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            panel.hidden = true;
+            button.setAttribute("aria-expanded", "false");
+        }
+    });
+    $("markAllNotificationsRead")?.addEventListener("click", () => {
+        saveCustomerNotifications(readCustomerNotifications().map(item => ({ ...item, read: true })));
+        renderCustomerNotifications();
+    });
+}
+
 // POLICY COUNTDOWN
 // ==========================================
 
@@ -1188,6 +1366,8 @@ async function refreshPolicyStatus() {
 
     try {
         await loadPolicies(currentUser.id);
+        updateCustomerWelcome();
+        checkPolicyExpiryNotifications();
     } catch (error) {
         console.error("Policy status refresh failed:", error);
     }
