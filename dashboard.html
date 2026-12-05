@@ -611,6 +611,30 @@
     .security-note span {width:30px;height:30px;display:grid;place-items:center;flex-shrink:0;border-radius:10px;color:var(--green);background:#dff2e6;font-size:15px}
     @media(max-width:390px){.profile-section{padding:15px}.profile-fields{grid-template-columns:1fr}.profile-row.profile-row-wide{grid-column:auto}.profile-welcome{padding:19px}}
 
+    .password-form { display:grid; gap:13px; }
+    .password-field { display:grid; gap:7px; min-width:0; }
+    .password-field label { color:#647084; font-size:12px; font-weight:800; }
+    .password-field input {
+      width:100%; min-height:48px; padding:12px 13px; border:1px solid #dfe4eb;
+      border-radius:12px; color:var(--ink); background:#fff; font-size:15px;
+      outline:none; transition:border-color .15s ease,box-shadow .15s ease;
+    }
+    .password-field input:focus { border-color:var(--orange); box-shadow:0 0 0 3px rgba(255,122,0,.13); }
+    .password-help { margin:0; color:var(--muted); font-size:11px; line-height:1.55; }
+    .password-submit {
+      width:100%; min-height:49px; display:flex; align-items:center; justify-content:center;
+      padding:12px 16px; border:0; border-radius:13px; color:#fff;
+      background:linear-gradient(135deg,#d95f00,#ff7a00); font-size:13px;
+      font-weight:800; box-shadow:0 6px 15px rgba(255,122,0,.17);
+    }
+    .password-submit:disabled { opacity:.65; cursor:wait; }
+    .password-feedback { display:none; padding:11px 12px; border-radius:11px; font-size:12px; line-height:1.5; }
+    .password-feedback.is-visible { display:block; }
+    .password-feedback.is-success { color:#17633a; border:1px solid #cde8d6; background:#eff9f2; }
+    .password-feedback.is-error { color:#a32620; border:1px solid #f1d0cd; background:#fff4f3; }
+    @media(max-width:390px){ .password-form{gap:12px}.password-field input{font-size:16px} }
+
+
     .security-note {
       display: flex;
       align-items: flex-start;
@@ -1956,6 +1980,26 @@
         <div class="profile-fields">
           <div class="profile-row profile-row-wide"><strong>Driving licence number</strong><span id="profileLicence">Loading…</span></div>
         </div>
+      </section>
+
+      <section class="profile-section" aria-labelledby="passwordHeading">
+        <div class="profile-section-heading">
+          <div class="profile-section-icon" aria-hidden="true">🔒</div>
+          <div><h2 id="passwordHeading">Reset password</h2><p>Change the password you use to sign in</p></div>
+        </div>
+        <form class="password-form" id="changePasswordForm">
+          <div class="password-field">
+            <label for="newPassword">New password</label>
+            <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Enter a new password">
+          </div>
+          <div class="password-field">
+            <label for="confirmNewPassword">Confirm new password</label>
+            <input id="confirmNewPassword" name="confirmNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Enter your new password again">
+          </div>
+          <p class="password-help">Use at least 8 characters. Choose a password you do not use on other websites.</p>
+          <div class="password-feedback" id="passwordFeedback" role="status" aria-live="polite"></div>
+          <button class="password-submit" id="changePasswordButton" type="submit">Update password</button>
+        </form>
       </section>
 
       <div class="security-note">
