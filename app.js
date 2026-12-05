@@ -1058,19 +1058,8 @@ function getVehicleDisplayName(policy) {
 }
 
 function updateCustomerWelcome() {
-    const name = getCustomerDisplayName();
-    const firstName = name === "Not provided" ? "there" : name.split(/\s+/)[0];
-    const policy = currentPolicy;
-    setText("customerWelcomeTitle", `Welcome to Temp Cover, ${firstName}!`);
-    if (!policy) {
-        setText("customerWelcomeMessage", "Thank you for choosing Temp Cover. Your policy information will appear here when an active policy is available.");
-        setText("customerWelcomePolicy", "");
-        return;
-    }
-    const vehicle = getVehicleDisplayName(policy);
-    const registration = policy.registration ? ` (${policy.registration})` : "";
-    setText("customerWelcomeMessage", "Your policy is now active. Thank you for purchasing your cover with us. We’re pleased to have you with Temp Cover.");
-    setText("customerWelcomePolicy", `Policy ${policy.policy_number || "—"} · ${vehicle}${registration}`);
+    // The personalised welcome is rendered inside the notification dropdown.
+    renderCustomerNotifications();
 }
 
 function getNotificationStorageKey() {
@@ -1134,12 +1123,46 @@ function renderCustomerNotifications() {
     const count = $("notificationCount");
     const summary = $("notificationSummary");
     if (!list || !count) return;
+
     const items = readCustomerNotifications();
     const unread = items.filter(item => !item.read).length;
     count.textContent = String(unread);
     count.style.display = unread ? "inline-flex" : "none";
-    if (summary) summary.textContent = unread ? `${unread} unread update(s)` : "You're all caught up";
+    if (summary) summary.textContent = unread ? `${unread} unread update(s)` : "Your Temp Cover account updates";
+
     list.replaceChildren();
+
+    // Personalised policy welcome belongs inside the bell dropdown.
+    const welcome = document.createElement("section");
+    welcome.className = "notification-welcome";
+    welcome.setAttribute("aria-label", "Welcome and active policy");
+    const kicker = document.createElement("div");
+    kicker.className = "notification-welcome-kicker";
+    kicker.textContent = "WELCOME TO TEMP COVER";
+    const heading = document.createElement("h3");
+    const customerName = getCustomerDisplayName();
+    const firstName = customerName && customerName !== "Not provided"
+        ? customerName.split(/\\s+/)[0]
+        : "there";
+    heading.textContent = `Welcome to Temp Cover, ${firstName}!`;
+    const message = document.createElement("p");
+    const policy = currentPolicy;
+    const policyDetails = document.createElement("div");
+    policyDetails.className = "notification-welcome-policy";
+
+    if (policy) {
+        const vehicle = getVehicleDisplayName(policy);
+        const registration = policy.registration ? ` (${policy.registration})` : "";
+        message.textContent = "Your policy is now active. Thank you for purchasing with us. We’re pleased to have you with Temp Cover.";
+        policyDetails.textContent = `Policy ${policy.policy_number || "—"} · ${vehicle}${registration}`;
+    } else {
+        message.textContent = "Thank you for choosing Temp Cover. Your policy details will appear here when an active policy is available.";
+        policyDetails.textContent = "No active policy currently available";
+    }
+
+    welcome.append(kicker, heading, message, policyDetails);
+    list.append(welcome);
+
     if (!items.length) {
         const empty = document.createElement("p");
         empty.className = "notification-empty";
@@ -1147,6 +1170,7 @@ function renderCustomerNotifications() {
         list.append(empty);
         return;
     }
+
     items.forEach(item => {
         const row = document.createElement("article");
         row.className = `notification-item${item.read ? "" : " unread"}`;
