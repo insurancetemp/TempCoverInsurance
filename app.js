@@ -1211,31 +1211,60 @@ function showNotificationToast(notification) {
 function bindNotifications() {
     const button = $("notificationButton");
     const panel = $("notificationPanel");
-    if (!button || !panel) return;
-    renderCustomerNotifications();
-    button.addEventListener("click", () => {
-        const opening = panel.hidden;
-        panel.hidden = !opening;
-        button.setAttribute("aria-expanded", String(opening));
-        if (opening) renderCustomerNotifications();
+    const overlay = $("notificationOverlay");
+    const closeButton = $("closeNotificationPanel");
+    if (!button || !panel || !overlay) {
+        console.error("Notifications could not start: required dashboard elements are missing.");
+        return;
+    }
+
+    const openPanel = () => {
+        panel.hidden = false;
+        overlay.hidden = false;
+        // Force the hidden state to paint before starting the slide-in transition.
+        requestAnimationFrame(() => {
+            panel.classList.add("is-open");
+            overlay.classList.add("is-open");
+        });
+        panel.setAttribute("aria-hidden", "false");
+        button.setAttribute("aria-expanded", "true");
+        document.body.style.overflow = "hidden";
+        renderCustomerNotifications();
+        closeButton?.focus();
+    };
+
+    const closePanel = (returnFocus = false) => {
+        panel.classList.remove("is-open");
+        overlay.classList.remove("is-open");
+        panel.setAttribute("aria-hidden", "true");
+        button.setAttribute("aria-expanded", "false");
+        document.body.style.overflow = "";
+        window.setTimeout(() => {
+            if (!panel.classList.contains("is-open")) {
+                panel.hidden = true;
+                overlay.hidden = true;
+            }
+        }, 250);
+        if (returnFocus) button.focus();
+    };
+
+    button.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (panel.hidden) openPanel();
+        else closePanel();
     });
-    document.addEventListener("click", event => {
-        const wrap = button.closest(".notification-wrap");
-        if (wrap && !wrap.contains(event.target)) {
-            panel.hidden = true;
-            button.setAttribute("aria-expanded", "false");
-        }
-    });
+    closeButton?.addEventListener("click", () => closePanel(true));
+    overlay.addEventListener("click", () => closePanel(true));
     document.addEventListener("keydown", event => {
-        if (event.key === "Escape") {
-            panel.hidden = true;
-            button.setAttribute("aria-expanded", "false");
-        }
+        if (event.key === "Escape" && !panel.hidden) closePanel(true);
     });
     $("markAllNotificationsRead")?.addEventListener("click", () => {
         saveCustomerNotifications(readCustomerNotifications().map(item => ({ ...item, read: true })));
         renderCustomerNotifications();
     });
+
+    renderCustomerNotifications();
 }
 
 // POLICY COUNTDOWN
