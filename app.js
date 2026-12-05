@@ -176,6 +176,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         bindNavigation();
         bindPolicyButtons();
         bindNotifications();
+        bindPasswordChange();
         updateCustomerWelcome();
         checkPolicyExpiryNotifications();
         bindLogout();
@@ -1424,6 +1425,66 @@ async function refreshPolicyStatus() {
     } catch (error) {
         console.error("Policy status refresh failed:", error);
     }
+}
+
+// ==========================================
+// CHANGE CUSTOMER PASSWORD
+// ==========================================
+function bindPasswordChange() {
+    const form = $("changePasswordForm");
+    const button = $("changePasswordButton");
+    const feedback = $("passwordFeedback");
+
+    if (!form || !button || !feedback) return;
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const newPassword = $("newPassword")?.value || "";
+        const confirmPassword = $("confirmNewPassword")?.value || "";
+
+        feedback.textContent = "";
+        feedback.className = "password-feedback";
+
+        if (newPassword.length < 8) {
+            feedback.textContent = "Your new password must be at least 8 characters long.";
+            feedback.classList.add("is-visible", "is-error");
+            $("newPassword")?.focus();
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            feedback.textContent = "The passwords do not match. Please check and try again.";
+            feedback.classList.add("is-visible", "is-error");
+            $("confirmNewPassword")?.focus();
+            return;
+        }
+
+        if (!currentUser) {
+            feedback.textContent = "Your session has expired. Please sign in again.";
+            feedback.classList.add("is-visible", "is-error");
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Updating password…";
+
+        try {
+            const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+            if (error) throw error;
+
+            form.reset();
+            feedback.textContent = "Your password has been updated successfully. You can use your new password the next time you sign in.";
+            feedback.classList.add("is-visible", "is-success");
+        } catch (error) {
+            console.error("Password update failed:", error);
+            feedback.textContent = error?.message || "We couldn't update your password. Please try again.";
+            feedback.classList.add("is-visible", "is-error");
+        } finally {
+            button.disabled = false;
+            button.textContent = "Update password";
+        }
+    });
 }
 
 // ==========================================
