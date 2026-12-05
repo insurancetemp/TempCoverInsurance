@@ -156,6 +156,10 @@ function getRecordedAmount(policy) {
 // ==========================================
 
 document.addEventListener("DOMContentLoaded", async () => {
+    // Bind this immediately so the password form is protected from a normal
+    // browser form submission even while profile/policy data is loading.
+    bindPasswordChange();
+
     try {
         const { data, error } = await supabaseClient.auth.getUser();
 
@@ -176,7 +180,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         bindNavigation();
         bindPolicyButtons();
         bindNotifications();
-        bindPasswordChange();
         updateCustomerWelcome();
         checkPolicyExpiryNotifications();
         bindLogout();
@@ -1439,6 +1442,7 @@ function bindPasswordChange() {
 
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
+        event.stopPropagation();
 
         const newPassword = $("newPassword")?.value || "";
         const confirmPassword = $("confirmNewPassword")?.value || "";
