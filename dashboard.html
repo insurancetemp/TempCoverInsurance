@@ -1413,6 +1413,152 @@
     }
 
 
+
+    /* Refined full-screen notification experience */
+    .notification-overlay {
+      background: #111827 !important;
+      opacity: 1 !important;
+      visibility: visible;
+      transition: opacity .2s ease, visibility .2s ease;
+    }
+    .notification-overlay:not(.is-open) {
+      opacity: 0 !important;
+      visibility: hidden !important;
+    }
+    #notificationPanel {
+      width: min(490px, 100vw) !important;
+      background: #f7f8fa !important;
+      border-left: 1px solid #dfe3e9 !important;
+      border-radius: 0 !important;
+      box-shadow: -14px 0 45px rgba(0,0,0,.22) !important;
+    }
+    .notification-panel-header {
+      min-height: 94px;
+      padding: 23px 24px !important;
+      background: #fff !important;
+      border-bottom: 1px solid #e5e8ee !important;
+      box-shadow: 0 2px 8px rgba(18,30,48,.035);
+    }
+    .notification-panel-header h2 {
+      color: #172033;
+      font-size: 22px !important;
+      letter-spacing: -.45px;
+    }
+    .notification-panel-header p {
+      color: #697586 !important;
+      font-size: 13px !important;
+    }
+    .notification-panel-close {
+      width: 42px !important;
+      height: 42px !important;
+      border-radius: 12px !important;
+      background: #f5f6f8 !important;
+      border-color: #e3e7ed !important;
+      color: #263247 !important;
+      cursor: pointer;
+      transition: background .18s ease, border-color .18s ease;
+    }
+    .notification-panel-close:hover {
+      background: #fff2e8 !important;
+      border-color: #ffc18f !important;
+      color: #d95f00 !important;
+    }
+    .notification-panel-body {
+      padding: 20px 22px 28px !important;
+      background: #f7f8fa !important;
+    }
+    .notification-welcome {
+      padding: 20px !important;
+      margin: 0 0 20px !important;
+      border: 1px solid #f2c9a9 !important;
+      border-left: 4px solid #f07816 !important;
+      border-radius: 14px !important;
+      background: #fff !important;
+      box-shadow: 0 4px 14px rgba(23,32,51,.045);
+    }
+    .notification-welcome-kicker {
+      font-size: 10px !important;
+      letter-spacing: 1.25px !important;
+    }
+    .notification-welcome h3 {
+      font-size: 17px !important;
+      line-height: 1.4 !important;
+      margin-bottom: 9px !important;
+    }
+    .notification-welcome p {
+      color: #536174 !important;
+      font-size: 13px !important;
+      line-height: 1.65 !important;
+    }
+    .notification-welcome .notification-welcome-policy {
+      margin-top: 14px !important;
+      padding: 12px 13px !important;
+      border-radius: 10px !important;
+      background: #fff8f2 !important;
+      font-size: 12px !important;
+      color: #81400f !important;
+    }
+    .notification-item {
+      position: relative;
+      padding: 17px 17px 16px 19px !important;
+      margin: 0 0 12px !important;
+      border: 1px solid #e5e8ee !important;
+      border-radius: 13px !important;
+      background: #fff !important;
+      box-shadow: 0 3px 10px rgba(23,32,51,.035);
+    }
+    .notification-item.unread {
+      margin: 0 0 12px !important;
+      padding: 17px 17px 16px 19px !important;
+      border: 1px solid #f2c9a9 !important;
+      border-left: 4px solid #f07816 !important;
+      border-radius: 13px !important;
+      background: #fff !important;
+    }
+    .notification-item-title {
+      margin: 0 0 7px !important;
+      color: #172033 !important;
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      line-height: 1.45 !important;
+    }
+    .notification-item-message {
+      color: #536174 !important;
+      font-size: 13px !important;
+      line-height: 1.65 !important;
+    }
+    .notification-item-time {
+      margin-top: 10px !important;
+      color: #8993a2 !important;
+      font-size: 11px !important;
+    }
+    .notification-empty {
+      padding: 22px 18px !important;
+      border: 1px dashed #d8dee7;
+      border-radius: 12px;
+      background: #fff;
+      color: #687587 !important;
+      font-size: 13px !important;
+      line-height: 1.65 !important;
+    }
+    .notification-panel-footer {
+      padding: 16px 22px calc(16px + env(safe-area-inset-bottom)) !important;
+      background: #fff !important;
+      border-top: 1px solid #e5e8ee !important;
+      font-size: 12px !important;
+    }
+    #markAllNotificationsRead {
+      font-size: 13px !important;
+      cursor: pointer;
+    }
+    @media(max-width:520px) {
+      .notification-panel-header { padding: 20px 18px !important; }
+      .notification-panel-body { padding: 16px 15px 24px !important; }
+      .notification-welcome { padding: 17px !important; }
+      .notification-item, .notification-item.unread {
+        padding: 16px !important;
+      }
+    }
   </style>
 </head>
 
