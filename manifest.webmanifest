@@ -1,0 +1,24 @@
+{
+  "name": "Temp Cover",
+  "short_name": "Temp Cover",
+  "description": "Temp Cover customer portal and temporary car insurance",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ff5b00",
+  "icons": [
+    {
+      "src": "https://s3-eu-west-1.amazonaws.com/tpd/logos/4fca033e0000640005160149/0x0.png",
+      "sizes": "400x400",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://s3-eu-west-1.amazonaws.com/tpd/logos/4fca033e0000640005160149/0x0.png",
+      "sizes": "400x400",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
